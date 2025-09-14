@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fecha Vida OS</title>
+  <style>
+    /* Fondo TRANSPARENTE + texto BLANCO */
+    html, body {
+      margin: 0; padding: 0;
+      background: transparent;              /* clave: sin color de fondo */
+      color: #ffffff;                       /* letras blancas flotantes */
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, "Noto Sans",
+                   "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    /* Contenedor centrado y responsive */
+    .container {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; gap: 6px;
+      width: 100%; max-width: 680px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      min-height: clamp(90px, 18vw, 160px);
+      box-sizing: border-box;
+      /* sin borde ni fondo para que “flote” */
+    }
+
+    /* Línea 1: MES + DÍA (fluido) */
+    .mes-dia {
+      font-size: clamp(28px, 6vw, 56px);
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;                  /* evita salto: “SEPTIEMBRE 13” */
+    }
+
+    /* Línea 2: DÍA + HORA 24h (fluido) */
+    .weekday {
+      font-size: clamp(12px, 2.4vw, 18px);
+      line-height: 1.1;
+      font-weight: 700;
+      opacity: 0.95;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    /* (Opcional) Sutileza para legibilidad sobre fondos con imagen:
+       activa un leve resplandor; comenta si no lo quieres. */
+    /* .mes-dia, .weekday { text-shadow: 0 0 10px rgba(0,0,0,.25); } */
+
+    @media (max-width: 320px) {
+      .mes-dia { letter-spacing: 0.2px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="mes-dia" id="mesDia">SEPTIEMBRE 13</div>
+    <div class="weekday" id="weekday">SÁBADO · 18:42</div>
+  </div>
+
+  <script>
+    // Configuración
+    const TZ = "America/Bogota";   // cambia si lo necesitas
+    const LOCALE = "es-ES";        // español (mantiene acentos al pasar a mayúsculas)
+
+    // Fecha/hora “ahora” convertida a la zona horaria elegida
+    function dateInTZ() {
+      return new Date(new Date().toLocaleString("en-US", { timeZone: TZ }));
+    }
+
+    // Pinta las dos líneas
+    function render() {
+      const d = dateInTZ();
+
+      const day = d.getDate();  // 13
+      const monthName = d.toLocaleString(LOCALE, { month: "long" });     // "septiembre"
+      const weekday   = d.toLocaleString(LOCALE, { weekday: "long" });   // "sábado"
+
+      // Línea 1: MES + DÍA en MAYÚSCULAS
+      const linea1 = `${monthName} ${day}`.toLocaleUpperCase(LOCALE);    // "SEPTIEMBRE 13"
+
+      // Línea 2: DÍA + hora 24h (HH:MM)
+      const time = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit", hour12: false });
+      const linea2 = `${weekday}`.toLocaleUpperCase(LOCALE) + ` · ${time}`; // "SÁBADO · 18:42"
+
+      document.getElementById("mesDia").textContent = linea1;
+      document.getElementById("weekday").textContent = linea2;
+    }
+
+    // Actualiza justo a medianoche de la zona horaria
+    function scheduleMidnightUpdate() {
+      const now = dateInTZ();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0); // próxima medianoche
+      const delay = Math.max(1000, midnight - now);
+      setTimeout(() => { render(); scheduleMidnightUpdate(); }, delay);
+    }
+
+    // Inicializa y refresca cada minuto la hora
+    render();
+    setInterval(render, 60 * 1000);
+    scheduleMidnightUpdate();
+  </script>
+</body>
+</html>
